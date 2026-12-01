@@ -1,0 +1,37 @@
+:root{--fundo:#1e1f24;--card:#2a2c33;--texto:#f1f1f1;--suave:#a9adb8;--clara:#eeeed2;--escura:#769656;--acento:#4c8bf5;--perigo:#d9534f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+main{max-width:520px;margin:0 auto;padding:12px 0 24px}
+h1{font-size:1.3rem;margin:4px 0 14px;text-align:center}
+h1 small{color:var(--suave);font-weight:400;font-size:.75em}
+.botao,button{appearance:none;border:0;border-radius:10px;padding:12px 16px;font-size:1rem;font-weight:600;color:#fff;background:var(--acento);cursor:pointer;text-decoration:none;text-align:center;display:inline-block;touch-action:manipulation}
+.botao.sec,button.sec{background:#3a3d47}
+.botao.perigo,button.perigo{background:var(--perigo)}
+.botao.grande{width:100%;padding:16px;font-size:1.1rem}
+.suave{color:var(--suave);font-size:.9rem;text-align:center}
+.status{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--card);text-align:center;font-weight:600}
+.status.vez{background:#2f5d34}
+.status.fim{background:#6b3a1e}
+.jogador{display:flex;justify-content:space-between;padding:6px 4px;color:var(--suave);font-size:.95rem}
+.jogador.ativo{color:var(--texto);font-weight:700}
+#tabuleiro{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1/1;width:100%;border-radius:6px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.casa{position:relative;display:flex;align-items:center;justify-content:center;font-size:min(10.5vw,54px)}
+.casa.clara{background:var(--clara)}
+.casa.escura{background:var(--escura)}
+.casa.ultimo{box-shadow:inset 0 0 0 100px rgba(246,246,105,.45)}
+.casa.sel{box-shadow:inset 0 0 0 100px rgba(255,235,59,.7)}
+.casa.xeque{background-image:radial-gradient(circle,rgba(255,0,0,.9) 0,rgba(255,0,0,0) 72%)}
+.casa.alvo::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.25);pointer-events:none}
+.casa.alvo.captura::after{width:88%;height:88%;background:transparent;border:4px solid rgba(0,0,0,.28)}
+.peca{line-height:1;pointer-events:none}
+.peca.branca{color:#fff;-webkit-text-stroke:1.4px #1b1b1b;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.peca.preta{color:#161616;text-shadow:0 0 2px rgba(255,255,255,.45)}
+.linha{display:flex;gap:8px;margin-top:10px}
+.linha>*{flex:1}
+.caixa{margin-top:10px;padding:12px;border-radius:10px;background:var(--card)}
+.caixa input{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#15161a;color:var(--texto);font-size:.95rem}
+.oculto{display:none!important}
+#promocao{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:10}
+#promocao .opcoes{display:flex;gap:10px;background:var(--card);padding:16px;border-radius:14px}
+#promocao button{font-size:2.4rem;padding:6px 14px;background:var(--clara);color:#111}

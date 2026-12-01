@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xadrez Online v1.1</title>
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<main>
+  <h1>Xadrez Online <small>v1.1</small></h1>
+
+  <div id="status" class="status">Carregando…</div>
+
+  <div class="jogador" id="topo"></div>
+  <div id="tabuleiro"></div>
+  <div class="jogador" id="base"></div>
+
+  <div id="convite" class="caixa oculto">
+    <p class="suave" style="margin-top:0">Envie este link para seu amigo:</p>
+    <input id="link" readonly>
+    <div class="linha">
+      <button id="copiar" class="sec">Copiar link</button>
+      <button id="whatsapp">WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="linha">
+    <button id="desistir" class="sec oculto">Desistir</button>
+    <a id="nova" href="/" class="botao oculto">Nova partida</a>
+  </div>
+</main>
+
+<div id="promocao" class="oculto">
+  <div class="opcoes" id="opcoesPromocao"></div>
+</div>
+
+<script src="/static/jogo.js"></script>
+</body>
+</html>
