@@ -1,0 +1,9 @@
+# Opcional (so usado se voce criar o servico por "Blueprint" na Render).
+services:
+  - type: web
+    name: xadrezonline
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python servidor.py
+    healthCheckPath: /saude

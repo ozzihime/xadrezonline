@@ -1,0 +1,46 @@
+XADREZ ONLINE v1.1
+==================
+
+A) RODAR NO PC (Windows 11)
+1. De dois cliques em iniciar.bat (na primeira vez instala as dependencias).
+2. Abra o endereco mostrado na janela, ex.: http://192.168.0.5:5000
+
+B) COLOCAR NA INTERNET (GitHub + Render, plano gratuito)
+
+1) GitHub
+   - Extraia o zip. Entre na pasta xadrez-online-v1.1 (a que contem servidor.py).
+   - No repositorio "xadrezonline": Add file > Upload files.
+   - Arraste o CONTEUDO da pasta (servidor.py, static, requirements.txt, etc.),
+     para que servidor.py fique na raiz do repositorio.
+   - NAO envie as pastas .venv e __pycache__ (se existirem).
+   - Clique em Commit changes.
+
+2) Render (render.com)
+   - Crie a conta com "Sign in with GitHub".
+   - New + > Web Service > escolha o repositorio xadrezonline.
+   - Preencha:
+       Language ........ Python 3
+       Build Command ... pip install -r requirements.txt
+       Start Command ... python servidor.py
+       Instance Type ... Free
+   - Create Web Service e aguarde o deploy (alguns minutos).
+   - Ao terminar, o endereco publico aparece no topo da pagina do servico
+     (algo como https://xadrezonline.onrender.com).
+   - Teste: abra o endereco no celular em 4G, clique em Criar partida.
+
+3) Manter o servico acordado (cron-job.org)
+   - Crie uma conta gratuita em cron-job.org.
+   - Create cronjob:
+       URL ......... https://SEU-ENDERECO.onrender.com/saude
+       Schedule .... a cada 10 minutos
+   - Salve. A pagina /saude responde apenas "ok".
+
+Para atualizar o jogo no futuro: envie os arquivos novos ao GitHub; a Render
+publica de novo automaticamente.
+
+Observacoes
+- As partidas ficam na memoria do servidor. Se a Render reiniciar o servico,
+  as partidas em andamento sao perdidas (o ping reduz, mas nao elimina isso).
+- O servico deve rodar com UM unico processo/instancia.
+- Cada jogador e identificado pelo navegador onde abriu o link.
+- Quem abre o link depois que a partida tem dois jogadores entra como espectador.
