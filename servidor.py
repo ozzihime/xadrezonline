@@ -1,4 +1,4 @@
-"""Xadrez Online v1.1 - servidor simples (Flask + python-chess).
+"""Xadrez Online v1.2 - servidor simples (Flask + python-chess).
 
 Sem cadastro: cada partida tem um id aleatorio (o link) e um token
 secreto por jogador, guardado no navegador de cada um.
@@ -12,7 +12,7 @@ import time
 import chess
 from flask import Flask, jsonify, request, send_from_directory
 
-VERSAO = "1.1"
+VERSAO = "1.2"
 PORTA = int(os.environ.get("PORT") or os.environ.get("PORTA") or 5000)
 VALIDADE = 24 * 3600  # partidas sem atividade por 24h sao apagadas
 
