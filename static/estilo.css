@@ -24,9 +24,7 @@ h1 small{color:var(--suave);font-weight:400;font-size:.75em}
 .casa.xeque{background-image:radial-gradient(circle,rgba(255,0,0,.9) 0,rgba(255,0,0,0) 72%)}
 .casa.alvo::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.25);pointer-events:none}
 .casa.alvo.captura::after{width:88%;height:88%;background:transparent;border:4px solid rgba(0,0,0,.28)}
-.peca{line-height:1;pointer-events:none}
-.peca.branca{color:#fff;-webkit-text-stroke:1.4px #1b1b1b;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.peca.preta{color:#161616;text-shadow:0 0 2px rgba(255,255,255,.45)}
+.pc{display:block;width:100%;height:100%;pointer-events:none}
 .linha{display:flex;gap:8px;margin-top:10px}
 .linha>*{flex:1}
 .caixa{margin-top:10px;padding:12px;border-radius:10px;background:var(--card)}
@@ -35,3 +33,12 @@ h1 small{color:var(--suave);font-weight:400;font-size:.75em}
 #promocao{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:10}
 #promocao .opcoes{display:flex;gap:10px;background:var(--card);padding:16px;border-radius:14px}
 #promocao button{font-size:2.4rem;padding:6px 14px;background:var(--clara);color:#111}
+.pc.w{fill:#fff;stroke:#222;stroke-width:1.4;stroke-linejoin:round;--d:#222}
+.pc.b{fill:#2b2b2b;stroke:#000;stroke-width:1.4;stroke-linejoin:round;--d:#e6e6e6}
+#promocao button{width:68px;height:68px;padding:4px}
+.opcoes-cor{display:flex;gap:8px;margin:8px 0 10px}
+.opcoes-cor label{flex:1;position:relative}
+.opcoes-cor input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.opcoes-cor span{display:block;text-align:center;padding:12px 6px;border-radius:10px;background:#3a3d47;font-weight:600}
+.opcoes-cor input:checked+span{background:var(--acento)}
+.dica{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card);color:var(--suave);font-size:.9rem;text-align:center}

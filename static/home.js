@@ -12,8 +12,14 @@
 
 document.getElementById("criar").addEventListener("click", async () => {
   const msg = document.getElementById("msg");
+  const escolhida = document.querySelector('input[name="cor"]:checked');
+  const cor = escolhida ? escolhida.value : "w";
   try {
-    const r = await fetch("/api/nova", { method: "POST" });
+    const r = await fetch("/api/nova", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cor }),
+    });
     const d = await r.json();
     try { localStorage.setItem("xadrez-online-token-" + d.id, d.token); } catch (e) {}
     location.href = "/g/" + d.id;

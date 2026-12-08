@@ -3,13 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Xadrez Online v1.2</title>
+<title>Xadrez Online v1.4</title>
 <link rel="stylesheet" href="/static/estilo.css">
 </head>
 <body>
 <main>
-  <h1>Xadrez Online <small>v1.2</small></h1>
+  <h1>Xadrez Online <small>v1.4</small></h1>
   <p class="suave">Crie uma partida, envie o link pelo WhatsApp e jogue com seu amigo.</p>
+
+  <p class="suave" style="margin-bottom:4px">Sua cor:</p>
+  <div class="opcoes-cor">
+    <label><input type="radio" name="cor" value="w" checked><span>Brancas</span></label>
+    <label><input type="radio" name="cor" value="b"><span>Pretas</span></label>
+    <label><input type="radio" name="cor" value="sorteio"><span>Sorteio</span></label>
+  </div>
+  <p class="suave" style="margin-top:0">No sorteio, a cor é definida quando seu amigo entrar.</p>
+
   <button id="criar" class="botao grande">Criar partida</button>
   <p id="msg" class="suave"></p>
 </main>
