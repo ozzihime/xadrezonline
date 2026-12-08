@@ -1,5 +1,5 @@
 @echo off
-title Xadrez Online v1.1
+title Xadrez Online v1.4
 cd /d "%~dp0"
 
 if not exist ".venv\Scripts\python.exe" (

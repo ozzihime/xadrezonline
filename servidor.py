@@ -1,4 +1,4 @@
-"""Xadrez Online v1.2 - servidor simples (Flask + python-chess).
+"""Xadrez Online v1.4 - servidor simples (Flask + python-chess + Waitress).
 
 Sem cadastro: cada partida tem um id aleatorio (o link) e um token
 secreto por jogador, guardado no navegador de cada um.
@@ -12,7 +12,7 @@ import time
 import chess
 from flask import Flask, jsonify, request, send_from_directory
 
-VERSAO = "1.2"
+VERSAO = "1.4"
 PORTA = int(os.environ.get("PORT") or os.environ.get("PORTA") or 5000)
 VALIDADE = 24 * 3600  # partidas sem atividade por 24h sao apagadas
 
@@ -35,21 +35,41 @@ TEXTOS_FIM = {
 NOMES = {"w": "Brancas", "b": "Pretas"}
 
 
+def _igual(a, b):
+    if not a or not b:
+        return False
+    return secrets.compare_digest(str(a).encode("utf-8"), str(b).encode("utf-8"))
+
+
 class Jogo:
-    def __init__(self):
+    def __init__(self, cor_criador):
         self.id = secrets.token_urlsafe(6)
         self.board = chess.Board()
-        self.tokens = {"w": secrets.token_urlsafe(16), "b": None}
+        self.token_criador = secrets.token_urlsafe(16)
+        self.token_convidado = None
+        # "w", "b" ou None (sorteio: definido quando o convidado entra)
+        self.cor_criador = cor_criador
         self.versao = 1
         self.ultimo = None  # [de, para]
         self.fim = None  # {"texto": ..., "vencedor": "w"/"b"/None}
         self.atividade = time.time()
 
-    def cor_do_token(self, token):
-        for cor in ("w", "b"):
-            t = self.tokens[cor]
-            if t and token and secrets.compare_digest(t, token):
-                return cor
+    @property
+    def vaga_livre(self):
+        return self.token_convidado is None
+
+    def papel_do_token(self, token):
+        if _igual(self.token_criador, token):
+            return "criador"
+        if _igual(self.token_convidado, token):
+            return "convidado"
+        return None
+
+    def cor_do_papel(self, papel):
+        if papel == "criador":
+            return self.cor_criador
+        if papel == "convidado":
+            return "b" if self.cor_criador == "w" else "w"
         return None
 
     def mudou(self):
@@ -74,10 +94,12 @@ def limpar():
         del JOGOS[k]
 
 
-def estado(j, cor):
+def estado(j, token):
+    papel = j.papel_do_token(token)
+    cor = j.cor_do_papel(papel)
     b = j.board
     lances = {}
-    if cor and not j.fim and j.tokens["b"] and b.turn == (cor == "w"):
+    if cor and not j.fim and not j.vaga_livre and b.turn == (cor == "w"):
         for m in b.legal_moves:
             lances.setdefault(chess.square_name(m.from_square), set()).add(
                 chess.square_name(m.to_square)
@@ -87,7 +109,8 @@ def estado(j, cor):
         "fen": b.fen(),
         "vez": "w" if b.turn else "b",
         "voce": cor,
-        "vaga_livre": j.tokens["b"] is None,
+        "papel": papel or "espectador",
+        "vaga_livre": j.vaga_livre,
         "lances": {k: sorted(v) for k, v in lances.items()},
         "ultimo": j.ultimo,
         "xeque": chess.square_name(b.king(b.turn)) if b.is_check() else None,
@@ -128,11 +151,14 @@ def api_info():
 
 @app.post("/api/nova")
 def api_nova():
+    d = request.get_json(silent=True) or {}
+    escolha = d.get("cor", "w")
+    cor = {"w": "w", "b": "b", "sorteio": None}.get(escolha, "w")
     with LOCK:
         limpar()
-        j = Jogo()
+        j = Jogo(cor)
         JOGOS[j.id] = j
-        return jsonify(id=j.id, token=j.tokens["w"])
+        return jsonify(id=j.id, token=j.token_criador)
 
 
 @app.post("/api/entrar/<id>")
@@ -141,11 +167,13 @@ def api_entrar(id):
         j = JOGOS.get(id)
         if not j:
             return erro("Partida não encontrada", 404)
-        if j.tokens["b"] is not None:
+        if not j.vaga_livre:
             return erro("Esta partida já tem dois jogadores", 409)
-        j.tokens["b"] = secrets.token_urlsafe(16)
+        j.token_convidado = secrets.token_urlsafe(16)
+        if j.cor_criador is None:
+            j.cor_criador = secrets.choice(["w", "b"])  # sorteio feito pelo servidor
         j.mudou()
-        return jsonify(token=j.tokens["b"])
+        return jsonify(token=j.token_convidado)
 
 
 @app.get("/api/estado/<id>")
@@ -154,27 +182,28 @@ def api_estado(id):
         j = JOGOS.get(id)
         if not j:
             return erro("Partida não encontrada", 404)
-        cor = j.cor_do_token(request.args.get("token", ""))
         v = request.args.get("v", type=int)
         if v == j.versao:
             return jsonify(mudou=False)
-        return jsonify(estado(j, cor))
+        return jsonify(estado(j, request.args.get("token", "")))
 
 
 @app.post("/api/lance/<id>")
 def api_lance(id):
     d = request.get_json(silent=True) or {}
+    token = d.get("token", "")
     with LOCK:
         j = JOGOS.get(id)
         if not j:
             return erro("Partida não encontrada", 404)
-        cor = j.cor_do_token(d.get("token", ""))
-        if not cor:
+        papel = j.papel_do_token(token)
+        if not papel:
             return erro("Você não é jogador desta partida", 403)
         if j.fim:
             return erro("A partida já terminou", 409)
-        if j.tokens["b"] is None:
+        if j.vaga_livre:
             return erro("Aguardando o adversário entrar", 409)
+        cor = j.cor_do_papel(papel)
         if j.board.turn != (cor == "w"):
             return erro("Não é a sua vez", 409)
         try:
@@ -187,28 +216,30 @@ def api_lance(id):
         j.ultimo = [chess.square_name(m.from_square), chess.square_name(m.to_square)]
         j.verificar_fim()
         j.mudou()
-        return jsonify(estado(j, cor))
+        return jsonify(estado(j, token))
 
 
 @app.post("/api/desistir/<id>")
 def api_desistir(id):
     d = request.get_json(silent=True) or {}
+    token = d.get("token", "")
     with LOCK:
         j = JOGOS.get(id)
         if not j:
             return erro("Partida não encontrada", 404)
-        cor = j.cor_do_token(d.get("token", ""))
-        if not cor:
+        papel = j.papel_do_token(token)
+        if not papel:
             return erro("Você não é jogador desta partida", 403)
-        if j.fim or j.tokens["b"] is None:
+        if j.fim or j.vaga_livre:
             return erro("Não é possível desistir agora", 409)
+        cor = j.cor_do_papel(papel)
         outra = "b" if cor == "w" else "w"
         j.fim = {
             "texto": f"{NOMES[cor]} desistiram — {NOMES[outra]} venceram",
             "vencedor": outra,
         }
         j.mudou()
-        return jsonify(estado(j, cor))
+        return jsonify(estado(j, token))
 
 
 def ip_local():

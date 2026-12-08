@@ -1,46 +1,44 @@
-XADREZ ONLINE v1.1
+XADREZ ONLINE v1.4
 ==================
+
+NOVIDADES DA v1.4
+- Escolha da cor ao criar a partida: Brancas, Pretas ou Sorteio
+  (no sorteio, o servidor define a cor quando o amigo entra).
+- Pecas redesenhadas, com proporcao entre si (peao menor, rei maior), iguais em
+  todos os aparelhos.
+- Jogadas das Pretas recebidas do adversario aparecem apos uma pequena pausa
+  (0,7 s) e tocam um clique de teclado. O som depende do aparelho: no iPhone ele
+  nao toca se o botao de silencio estiver ativo; o som so e liberado depois do
+  primeiro toque na tela.
+- O convidado ve uma dica: pode repassar o link para outras pessoas assistirem.
 
 A) RODAR NO PC (Windows 11)
 1. De dois cliques em iniciar.bat (na primeira vez instala as dependencias).
 2. Abra o endereco mostrado na janela, ex.: http://192.168.0.5:5000
 
-B) COLOCAR NA INTERNET (GitHub + Render, plano gratuito)
+B) ATUALIZAR O JOGO NA INTERNET (GitHub + Render)
+1. Extraia o zip e abra a pasta xadrez-online-v1.4.
+2. No repositorio "xadrezonline" do GitHub: Add file > Upload files.
+3. Envie estes arquivos, que substituem os antigos:
+     servidor.py
+     static/estilo.css  static/index.html  static/jogo.html
+     static/jogo.js     static/home.js
+   Os arquivos da pasta static devem ser enviados de DENTRO da pasta static do
+   repositorio (abra-a antes de usar Upload files).
+4. Commit changes. A Render publica sozinha em alguns minutos.
+5. Abra o jogo, atualize a pagina (ou feche a aba e abra de novo) e confira
+   "v1.4" no titulo.
 
-1) GitHub
-   - Extraia o zip. Entre na pasta xadrez-online-v1.1 (a que contem servidor.py).
-   - No repositorio "xadrezonline": Add file > Upload files.
-   - Arraste o CONTEUDO da pasta (servidor.py, static, requirements.txt, etc.),
-     para que servidor.py fique na raiz do repositorio.
-   - NAO envie as pastas .venv e __pycache__ (se existirem).
-   - Clique em Commit changes.
-
-2) Render (render.com)
-   - Crie a conta com "Sign in with GitHub".
-   - New + > Web Service > escolha o repositorio xadrezonline.
-   - Preencha:
-       Language ........ Python 3
-       Build Command ... pip install -r requirements.txt
-       Start Command ... python servidor.py
-       Instance Type ... Free
-   - Create Web Service e aguarde o deploy (alguns minutos).
-   - Ao terminar, o endereco publico aparece no topo da pagina do servico
-     (algo como https://xadrezonline.onrender.com).
-   - Teste: abra o endereco no celular em 4G, clique em Criar partida.
-
-3) Manter o servico acordado (cron-job.org)
-   - Crie uma conta gratuita em cron-job.org.
-   - Create cronjob:
-       URL ......... https://SEU-ENDERECO.onrender.com/saude
-       Schedule .... a cada 10 minutos
-   - Salve. A pagina /saude responde apenas "ok".
-
-Para atualizar o jogo no futuro: envie os arquivos novos ao GitHub; a Render
-publica de novo automaticamente.
+C) PRIMEIRA PUBLICACAO NA RENDER
+   New > Web Service > repositorio xadrezonline
+   Build Command ... pip install -r requirements.txt
+   Start Command ... python servidor.py
+   Instance Type ... Free
+   Ping: cron-job.org, URL https://SEU-ENDERECO.onrender.com/saude,
+   a cada 10 minutos, metodo HEAD.
 
 Observacoes
 - As partidas ficam na memoria do servidor. Se a Render reiniciar o servico,
-  as partidas em andamento sao perdidas (o ping reduz, mas nao elimina isso).
-- O servico deve rodar com UM unico processo/instancia.
+  as partidas em andamento sao perdidas.
 - Cada jogador e identificado pelo navegador onde abriu o link.
 - Quem abre o link depois que a partida tem dois jogadores entra como espectador.
